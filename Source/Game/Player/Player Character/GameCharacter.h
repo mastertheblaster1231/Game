@@ -7,6 +7,8 @@
 #include "Logging/LogMacros.h"
 #include "GameCharacter.generated.h"
 
+class ABasePickupActor;
+class UlineTraceComponent;
 class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
@@ -33,6 +35,13 @@ class AGameCharacter : public ACharacter
 
 protected:
 
+	/*Interact physical World Objects*/
+	UPROPERTY(EditAnywhere, Category="Input")
+	UInputAction* InteractAction;
+	
+	UPROPERTY(EditAnywhere, Category="Input")
+	UInputAction* DropObject;
+	
 	/** Jump Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	UInputAction* JumpAction;
@@ -89,6 +98,36 @@ public:
 
 	/** Returns first person camera component **/
 	UCameraComponent* GetFirstPersonCameraComponent() const { return FirstPersonCameraComponent; }
+	
+#pragma region MovementValues
+	
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float WalkSpeed    = 400.0f;
+	
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float SprintSpeed  = 350.0f;
+	
+	UPROPERTY(EditAnywhere, Category="Movement")
+	float CrouchSpeed  = 150.0f;
+	
+#pragma endregion MovementValues
+	
+#pragma region component
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	UlineTraceComponent* LineTraceComponent;
+	
+#pragma endregion component
+	
+	
+	UFUNCTION(BlueprintCallable) 
+	void ShootTrace();
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	ABasePickupActor* PickedupActor;
+	
+	UFUNCTION(BlueprintCallable)
+	void DropItem();
 
-};
+}; 
 

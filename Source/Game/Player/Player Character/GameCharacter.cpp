@@ -8,7 +8,11 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
+#include "Player/ActorComponents/lineTraceComponent.h"
 #include "Game.h"
+#include "Player/PlayerContorller/GamePlayerController.h"
+#include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
+#include "Game/GameActors/PickupBaseClass/BasePickupActor.h"
 
 AGameCharacter::AGameCharacter()
 {
@@ -32,6 +36,7 @@ AGameCharacter::AGameCharacter()
 	FirstPersonCameraComponent->bEnableFirstPersonScale = true;
 	FirstPersonCameraComponent->FirstPersonFieldOfView = 70.0f;
 	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
+	
 
 	// configure the character comps
 	GetMesh()->SetOwnerNoSee(true);
@@ -40,8 +45,11 @@ AGameCharacter::AGameCharacter()
 	GetCapsuleComponent()->SetCapsuleSize(34.0f, 96.0f);
 
 	// Configure character movement
+	GetCharacterMovement()->MaxWalkSpeed = WalkSpeed;
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
+	
+	LineTraceComponent = CreateDefaultSubobject<UlineTraceComponent>(TEXT("Line TraceComponent"));
 }
 
 void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -59,11 +67,46 @@ void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		// Looking/Aiming
 		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AGameCharacter::LookInput);
 		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AGameCharacter::LookInput);
+		
+		//Interact Line Trace
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AGameCharacter::ShootTrace);
+		
 	}
 	else
 	{
 		UE_LOG(LogGame, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
+}
+
+
+
+void AGameCharacter::ShootTrace()
+{
+	LineTraceComponent = FindComponentByClass<UlineTraceComponent>();
+	if (!LineTraceComponent) return;
+	
+	AGamePlayerController* PC = Cast<AGamePlayerController>(GetController());
+	if (!PC || !PC->PlayerCameraManager) return;
+	
+	FVector Start           = PC->PlayerCameraManager->GetCameraLocation();
+	FRotator CameraRotation = PC->PlayerCameraManager->GetCameraRotation();
+	FVector End             = Start + ( CameraRotation.Vector() * 1000.0f );  //forward Vector
+	FHitResult HitResult;
+	
+	bool bHit = LineTraceComponent->SphereTraceComponent(GetWorld(), Start, End, HitResult); //Calls linetraceComponent Function
+	if (!bHit) return;
+	
+	AActor* HitActor = HitResult.GetActor();
+	if (!HitActor) return;
+	if (!HitActor->GetClass()->ImplementsInterface(UInteract::StaticClass())) return;
+	IInteract::Execute_Interact(HitActor, this); /*Calling Intearact Interface with Player Details*/
+	
+}
+
+/*Drop PickUp Object*/
+void AGameCharacter::DropItem()
+{
+	PickedupActor->DropPickup_Implementation(this);
 }
 
 
@@ -118,3 +161,5 @@ void AGameCharacter::DoJumpEnd()
 	// pass StopJumping to the character
 	StopJumping();
 }
+
+
