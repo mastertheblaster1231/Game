@@ -34,6 +34,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Details")
 	FActorData ActorData;
 	
+	UPROPERTY(EditAnywhere, Category = "Details")
+	FTransform ActorTransform;
+	
 #pragma endregion ActorCreation
 	
 #pragma	region ActorFunctions
@@ -42,5 +45,8 @@ public:
 	
 	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
 	void DropPickup(AGameCharacter* PlayerCharacter);
+	
+	UFUNCTION(BlueprintCallable,BlueprintNativeEvent)
+	void SetObjectPosition();
 	#pragma endregion ActorFunctions
 };

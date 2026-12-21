@@ -13,6 +13,7 @@ class UInputComponent;
 class USkeletalMeshComponent;
 class UCameraComponent;
 class UInputAction;
+class APush;
 struct FInputActionValue;
 
 DECLARE_LOG_CATEGORY_EXTERN(LogTemplateCharacter, Log, All);
@@ -123,11 +124,25 @@ public:
 	UFUNCTION(BlueprintCallable) 
 	void ShootTrace();
 	
+#pragma region ActorThings
+	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
-	ABasePickupActor* PickedupActor;
+	TObjectPtr<ABasePickupActor> PickedupActor;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<APush> PushableActor;
+	
+#pragma region ActorFunctions
+
+	UFUNCTION()
+	void StopAction();
+#pragma endregion ActorFunctions
+	
+#pragma endregion ActorThings
 	
 	UFUNCTION(BlueprintCallable)
 	void DropItem();
+	
 
 }; 
 

@@ -13,6 +13,7 @@
 #include "Player/PlayerContorller/GamePlayerController.h"
 #include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
 #include "Game/GameActors/PickupBaseClass/BasePickupActor.h"
+#include "GameActors/PushableActor/Push.h"
 
 AGameCharacter::AGameCharacter()
 {
@@ -58,19 +59,23 @@ void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 	if (UEnhancedInputComponent* EnhancedInputComponent = Cast<UEnhancedInputComponent>(PlayerInputComponent))
 	{
 		// Jumping
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started, this, &AGameCharacter::DoJumpStart);
-		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed, this, &AGameCharacter::DoJumpEnd);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Started,  this, &AGameCharacter::DoJumpStart);
+		EnhancedInputComponent->BindAction(JumpAction, ETriggerEvent::Completed,this, &AGameCharacter::DoJumpEnd);
 
 		// Moving
-		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered, this, &AGameCharacter::MoveInput);
+		EnhancedInputComponent->BindAction(MoveAction, ETriggerEvent::Triggered,this, &AGameCharacter::MoveInput);
 
 		// Looking/Aiming
-		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered, this, &AGameCharacter::LookInput);
-		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered, this, &AGameCharacter::LookInput);
+		EnhancedInputComponent->BindAction(LookAction, ETriggerEvent::Triggered,this, &AGameCharacter::LookInput);
+		EnhancedInputComponent->BindAction(MouseLookAction, ETriggerEvent::Triggered,this, &AGameCharacter::LookInput);
 		
 		//Interact Line Trace
-		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started, this, &AGameCharacter::ShootTrace);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Started,this, &AGameCharacter::ShootTrace);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Completed, this, &AGameCharacter::StopAction);
+		EnhancedInputComponent->BindAction(InteractAction, ETriggerEvent::Canceled, this, &AGameCharacter::StopAction);
 		
+		//Drop Item
+		EnhancedInputComponent->BindAction(DropObject, ETriggerEvent::Started,this, &AGameCharacter::DropItem);
 	}
 	else
 	{
@@ -103,6 +108,14 @@ void AGameCharacter::ShootTrace()
 	
 }
 
+
+void AGameCharacter::StopAction()
+{
+	/*Stop Push Action*/
+	if (!PushableActor) return;
+	PushableActor->StopPush(this);
+}
+
 /*Drop PickUp Object*/
 void AGameCharacter::DropItem()
 {
@@ -114,10 +127,16 @@ void AGameCharacter::MoveInput(const FInputActionValue& Value)
 {
 	// get the Vector2D move axis
 	FVector2D MovementVector = Value.Get<FVector2D>();
-
+	
 	// pass the axis values to the move input
 	DoMove(MovementVector.X, MovementVector.Y);
-
+	
+	
+	if (!PushableActor || !PushableActor->bisPusable) return;
+	
+	if (!PushableActor->bisHolding) return;
+	//PushableActor->CharacterMovementVector = Value.Get<FVector2D>(); z	
+	PushableActor->PushBox(Value.Get<FVector2D>());
 }
 
 void AGameCharacter::LookInput(const FInputActionValue& Value)

@@ -50,8 +50,11 @@ void ADoor::CloseDoor_Implementation()
 void ADoor::Interact_Implementation(AGameCharacter* PlayerCharacter)
 {
 	IInteract::Interact_Implementation(PlayerCharacter);
+	
+	if (bDoorLocked) return; 
 	 
 	(!bDoorOpened) ? DoorTimeline->Play() : DoorTimeline->Reverse();  
 	bDoorOpened = !bDoorOpened;
+	
 }
 
