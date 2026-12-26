@@ -79,13 +79,18 @@ void APush::PushBox(FVector2D Vector)
 	
 	FVector Forwardvector = PlayerC->GetActorForwardVector();
 	FVector RightActor    = PlayerC->GetActorRightVector();
-	FVector PushDirection = (Forwardvector* Vector.Y) + (RightActor * Vector.X);
+	FVector PushDirection = (Forwardvector* Vector.Y) + (RightActor * Vector.X); 
 	PushDirection.Z = 0;
 	
 	PushDirection.Normalize();
 	StaticMesh->SetSimulatePhysics(true);
-	StaticMesh->AddForce(PushDirection*BoxPushStrength*8000);
-	
+	if (PushDirection.X > 0.2f)
+	{
+		StaticMesh->AddForce(PushDirection*BoxPushStrength*800);
+	}else
+	{
+		StaticMesh->AddForce(PushDirection*BoxPushStrength*9000);
+	}
 }
 
 void APush::StopPush(AGameCharacter* PlayerCharacter)

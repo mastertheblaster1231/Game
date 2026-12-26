@@ -7,6 +7,7 @@
 #include "Logging/LogMacros.h"
 #include "GameCharacter.generated.h"
 
+class UClimbComponent;
 class ABasePickupActor;
 class UlineTraceComponent;
 class UInputComponent;
@@ -116,7 +117,10 @@ public:
 #pragma region component
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
-	UlineTraceComponent* LineTraceComponent;
+	TObjectPtr<UlineTraceComponent> LineTraceComponent;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	TObjectPtr<UClimbComponent> ClimbingComponent;
 	
 #pragma endregion component
 	
@@ -126,12 +130,12 @@ public:
 	
 #pragma region ActorThings
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "info")
 	TObjectPtr<ABasePickupActor> PickedupActor;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "info")
 	TObjectPtr<APush> PushableActor;
-	
+
 #pragma region ActorFunctions
 
 	UFUNCTION()

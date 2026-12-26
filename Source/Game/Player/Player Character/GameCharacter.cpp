@@ -8,7 +8,8 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Player/ActorComponents/lineTraceComponent.h"
+#include "Game/Player/ActorComponents/LineTraceComponent/lineTraceComponent.h"
+#include "Game/Player/ActorComponents/ClimbingComponent/ClimbComponent.h"
 #include "Game.h"
 #include "Player/PlayerContorller/GamePlayerController.h"
 #include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
@@ -39,7 +40,7 @@ AGameCharacter::AGameCharacter()
 	FirstPersonCameraComponent->FirstPersonScale = 0.6f;
 	
 
-	// configure the character comps
+	// configure the character comp
 	GetMesh()->SetOwnerNoSee(true);
 	GetMesh()->FirstPersonPrimitiveType = EFirstPersonPrimitiveType::WorldSpaceRepresentation;
 
@@ -50,7 +51,10 @@ AGameCharacter::AGameCharacter()
 	GetCharacterMovement()->BrakingDecelerationFalling = 1500.0f;
 	GetCharacterMovement()->AirControl = 0.5f;
 	
+	/*Action Components*/
 	LineTraceComponent = CreateDefaultSubobject<UlineTraceComponent>(TEXT("Line TraceComponent"));
+	ClimbingComponent = CreateDefaultSubobject<UClimbComponent>(TEXT("ClimbingComponent"));
+	
 }
 
 void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputComponent)
@@ -119,6 +123,7 @@ void AGameCharacter::StopAction()
 /*Drop PickUp Object*/
 void AGameCharacter::DropItem()
 {
+	if (!PickedupActor) return;
 	PickedupActor->DropPickup_Implementation(this);
 }
 
@@ -131,13 +136,14 @@ void AGameCharacter::MoveInput(const FInputActionValue& Value)
 	// pass the axis values to the move input
 	DoMove(MovementVector.X, MovementVector.Y);
 	
-	
-	if (!PushableActor || !PushableActor->bisPusable) return;
+	/*Pushable Actor */
+	if (!PushableActor || !PushableActor->bisPusable)  return;
 	
 	if (!PushableActor->bisHolding) return;
 	//PushableActor->CharacterMovementVector = Value.Get<FVector2D>(); z	
 	PushableActor->PushBox(Value.Get<FVector2D>());
 }
+
 
 void AGameCharacter::LookInput(const FInputActionValue& Value)
 {
@@ -164,6 +170,13 @@ void AGameCharacter::DoMove(float Right, float Forward)
 	if (GetController())
 	{
 		// pass the move inputs
+		/*Ladder Climbing mechanism*/
+		if (ClimbingComponent->isClimbing()) 
+		{
+			ClimbingComponent->Climbvertically(Forward);
+			return;
+		}
+		
 		AddMovementInput(GetActorRightVector(), Right);
 		AddMovementInput(GetActorForwardVector(), Forward);
 	}
@@ -171,6 +184,12 @@ void AGameCharacter::DoMove(float Right, float Forward)
 
 void AGameCharacter::DoJumpStart()
 {
+	if (ClimbingComponent && ClimbingComponent->LadderActor
+		                   && ClimbingComponent->LadderActor->bCanClimb)
+	{
+		ClimbingComponent->StopClimbing();
+		return;
+	}
 	// pass Jump to the character
 	Jump();
 }

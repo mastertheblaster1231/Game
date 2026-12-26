@@ -2,7 +2,6 @@
 
 
 #include "lineTraceComponent.h"
-
 #include "Kismet/KismetSystemLibrary.h"
 
 bool UlineTraceComponent::SphereTraceComponent(const UObject* WorldContextObject, 
@@ -30,3 +29,4 @@ bool UlineTraceComponent::SphereTraceComponent(const UObject* WorldContextObject
 	
 	return true;
 }
+ 
