@@ -8,6 +8,7 @@
 #include "ClimbComponent.generated.h"
 
 
+class USimpleTimeline;
 class ALadder;
 class UTimelineComponent;
 
@@ -38,10 +39,11 @@ public:
 	UPROPERTY()
 	UTimelineComponent* LadderTimeline;
 	FVector PlayerLocation ;
-	 FVector AlignLocation ;
+	FVector AlignLocation ;
 	
+	UPROPERTY()
+	TObjectPtr<USimpleTimeline> Timeline;
 	
-	UFUNCTION()
 	bool  isClimbing();
 	
 	UFUNCTION()
@@ -58,4 +60,12 @@ public:
 	
 	UFUNCTION()
 	void SmoothAlign(float Value);
+	
+	UFUNCTION()
+	bool CheckClimbHeight(float ZLength);
+	
+	UFUNCTION()
+	void MoveFinalDestination(FVector CharLcoation);
+	
+	
 };

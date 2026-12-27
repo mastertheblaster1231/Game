@@ -8,13 +8,14 @@
 #include "EnhancedInputComponent.h"
 #include "InputActionValue.h"
 #include "GameFramework/CharacterMovementComponent.h"
-#include "Game/Player/ActorComponents/LineTraceComponent/lineTraceComponent.h"
-#include "Game/Player/ActorComponents/ClimbingComponent/ClimbComponent.h"
 #include "Game.h"
 #include "Player/PlayerContorller/GamePlayerController.h"
 #include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
 #include "Game/GameActors/PickupBaseClass/BasePickupActor.h"
 #include "GameActors/PushableActor/Push.h"
+#include "Game/Player/ActorComponents/CrouchComponent/CrouchComponent.h"
+#include "Game/Player/ActorComponents/ClimbingComponent/ClimbComponent.h"
+#include "Game/Player/ActorComponents/LineTraceComponent/lineTraceComponent.h"
 
 AGameCharacter::AGameCharacter()
 {
@@ -31,7 +32,7 @@ AGameCharacter::AGameCharacter()
 
 	// Create the Camera Component	
 	FirstPersonCameraComponent = CreateDefaultSubobject<UCameraComponent>(TEXT("First Person Camera"));
-	FirstPersonCameraComponent->SetupAttachment(FirstPersonMesh, FName("head"));
+	FirstPersonCameraComponent->SetupAttachment(FirstPersonMesh, FName("Head"));
 	FirstPersonCameraComponent->SetRelativeLocationAndRotation(FVector(-2.8f, 5.89f, 0.0f), FRotator(0.0f, 90.0f, -90.0f));
 	FirstPersonCameraComponent->bUsePawnControlRotation = true;
 	FirstPersonCameraComponent->bEnableFirstPersonFieldOfView = true;
@@ -53,7 +54,8 @@ AGameCharacter::AGameCharacter()
 	
 	/*Action Components*/
 	LineTraceComponent = CreateDefaultSubobject<UlineTraceComponent>(TEXT("Line TraceComponent"));
-	ClimbingComponent = CreateDefaultSubobject<UClimbComponent>(TEXT("ClimbingComponent"));
+	ClimbingComponent    = CreateDefaultSubobject<UClimbComponent>(TEXT("ClimbingComponent"));
+	CrouchingComponent  =  CreateDefaultSubobject<UCrouchComponent>(TEXT("CrouchingComponent"));  
 	
 }
 
@@ -80,14 +82,13 @@ void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		
 		//Drop Item
 		EnhancedInputComponent->BindAction(DropObject, ETriggerEvent::Started,this, &AGameCharacter::DropItem);
+		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGameCharacter::IntCrouch);
 	}
 	else
 	{
 		UE_LOG(LogGame, Error, TEXT("'%s' Failed to find an Enhanced Input Component! This template is built to use the Enhanced Input system. If you intend to use the legacy system, then you will need to update this C++ file."), *GetNameSafe(this));
 	}
 }
-
-
 
 void AGameCharacter::ShootTrace()
 {
@@ -120,11 +121,19 @@ void AGameCharacter::StopAction()
 	PushableActor->StopPush(this);
 }
 
+void AGameCharacter::IntCrouch()
+{
+	if (!CrouchingComponent) return;
+	CrouchingComponent->ToggleCrouch();
+	
+}
+
 /*Drop PickUp Object*/
 void AGameCharacter::DropItem()
 {
 	if (!PickedupActor) return;
 	PickedupActor->DropPickup_Implementation(this);
+	
 }
 
 

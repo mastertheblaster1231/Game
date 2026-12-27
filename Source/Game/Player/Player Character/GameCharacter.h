@@ -5,8 +5,10 @@
 #include "CoreMinimal.h"
 #include "GameFramework/Character.h"
 #include "Logging/LogMacros.h"
+#include "Game/Cust_DataTypes/Enumerations/ActionStates.h"
 #include "GameCharacter.generated.h"
 
+class UCrouchComponent;
 class UClimbComponent;
 class ABasePickupActor;
 class UlineTraceComponent;
@@ -59,6 +61,11 @@ protected:
 	/** Mouse Look Input Action */
 	UPROPERTY(EditAnywhere, Category ="Input")
 	class UInputAction* MouseLookAction;
+	
+	/*Crouch Action*/
+	UPROPERTY(EditAnywhere, Category ="Input")
+	class UInputAction* CrouchAction;
+	
 	
 public:
 	AGameCharacter();
@@ -122,6 +129,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	TObjectPtr<UClimbComponent> ClimbingComponent;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+		TObjectPtr<UCrouchComponent> CrouchingComponent; 
+	
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
+	EActionStates ActionState;
+	
 #pragma endregion component
 	
 	
@@ -140,6 +153,11 @@ public:
 
 	UFUNCTION()
 	void StopAction();
+	
+	/*Intit  Coruch system*/
+	UFUNCTION()
+	void IntCrouch();
+	
 #pragma endregion ActorFunctions
 	
 #pragma endregion ActorThings

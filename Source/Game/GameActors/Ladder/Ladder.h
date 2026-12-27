@@ -45,6 +45,9 @@ public:
 	UPROPERTY(EditAnywhere, Category = "Climb")
 	TObjectPtr<UCapsuleComponent> DownCapsule;
 	
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UCapsuleComponent> FinalDestinationCapsule;
+	
 	UPROPERTY()
 	FVector AlignLocation;
 	
@@ -96,7 +99,6 @@ public:
 	UPrimitiveComponent* OtherComp,
 	int32 OtherBodyIndex
 	);
-	
 	
 	
 #pragma endregion ClimbInteract

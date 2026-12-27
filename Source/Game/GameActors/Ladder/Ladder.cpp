@@ -22,6 +22,7 @@ ALadder::ALadder()
 	
 	UpCapsule    =  CreateDefaultSubobject<UCapsuleComponent>("UpCapsule");
 	DownCapsule  =  CreateDefaultSubobject<UCapsuleComponent>("DownCapsule");
+	FinalDestinationCapsule =  CreateDefaultSubobject<UCapsuleComponent>("FinalDestinationCapsule");
 	
 	
 	LadderMesh->SetupAttachment  (RootComponent);
@@ -29,6 +30,7 @@ ALadder::ALadder()
 	DownClimbBox->SetupAttachment(LadderMesh);
 	DownCapsule->SetupAttachment (LadderMesh);
 	UpCapsule->SetupAttachment  (LadderMesh);
+	FinalDestinationCapsule->SetupAttachment(LadderMesh);
 	
 
 }
@@ -76,7 +78,6 @@ void ALadder::OnUpOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor*
 	if (!PlayerCharacter) return;
 	bCanClimb = true;
 	AlignLocation  =	UpCapsule->GetComponentLocation();
-	
 }
 
 void ALadder::OnDownOverlapBegin(UPrimitiveComponent* OverlappedComponent, AActor* OtherActor,

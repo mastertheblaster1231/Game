@@ -66,6 +66,7 @@ void APush::OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* Other
 	
 	
 	bisPusable = false;
+	bisHolding = false; //written extra
 	StaticMesh->SetSimulatePhysics(false);
 	
 }
@@ -86,7 +87,7 @@ void APush::PushBox(FVector2D Vector)
 	StaticMesh->SetSimulatePhysics(true);
 	if (PushDirection.X > 0.2f)
 	{
-		StaticMesh->AddForce(PushDirection*BoxPushStrength*800);
+		StaticMesh->AddForce(PushDirection*BoxPushStrength*100);
 	}else
 	{
 		StaticMesh->AddForce(PushDirection*BoxPushStrength*9000);
