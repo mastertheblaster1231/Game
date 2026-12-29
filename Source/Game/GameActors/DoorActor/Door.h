@@ -4,7 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
+#include "GameInterfaces/InteractiveInterfaces/Interact.h"
 #include "Door.generated.h"
 
 class UTimelineComponent;

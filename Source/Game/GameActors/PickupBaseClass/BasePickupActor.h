@@ -4,8 +4,8 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
 #include "Cust_DataTypes/Struct/ActorStruct.h"
+#include "GameInterfaces/InteractiveInterfaces/Interact.h"
 #include "BasePickupActor.generated.h"
 
 UCLASS()

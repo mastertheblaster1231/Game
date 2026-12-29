@@ -10,7 +10,7 @@
 #include "GameFramework/CharacterMovementComponent.h"
 #include "Game.h"
 #include "Player/PlayerContorller/GamePlayerController.h"
-#include "PlayerInterfaces/InteractiveInterfaces/Interact.h"
+#include "GameInterfaces/InteractiveInterfaces/Interact.h"
 #include "Game/GameActors/PickupBaseClass/BasePickupActor.h"
 #include "GameActors/PushableActor/Push.h"
 #include "Game/Player/ActorComponents/CrouchComponent/CrouchComponent.h"
