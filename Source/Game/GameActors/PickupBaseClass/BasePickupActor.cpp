@@ -39,6 +39,12 @@ void ABasePickupActor::Interact_Implementation(AGameCharacter* PlayerCharacter)
 	ActorData.bisObjectPicked = !ActorData.bisObjectPicked;
 }
 
+void ABasePickupActor::UseItem_Implementation(AGameCharacter* PlayerCharacter)
+{
+	IInteract::UseItem_Implementation(PlayerCharacter);
+	
+}
+
 /*Set Object Position after Picking Up*/
 void ABasePickupActor::SetObjectPosition_Implementation()
 {

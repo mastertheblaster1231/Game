@@ -28,7 +28,7 @@ public:
 	UPROPERTY(EditAnywhere ,  Category = " Fill ")
 	float  PowerConsumption  = 0.0f;
  	
-	UPROPERTY(EditAnywhere)
+	UPROPERTY(EditAnywhere , Category = "Fill")
 	FColor LightColor;
 	
 	UFUNCTION(BlueprintCallable)

@@ -25,6 +25,7 @@ public:
 	// Called every frame
 	virtual void Tick(float DeltaTime) override;
 	virtual void Interact_Implementation(AGameCharacter* PlayerCharacter) override;
+	virtual void UseItem_Implementation(AGameCharacter* PlayerCharacter) override;
 	
 #pragma region ActorCreation
 	

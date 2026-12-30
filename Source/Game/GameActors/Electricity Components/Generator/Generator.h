@@ -29,7 +29,7 @@ public:
 	TObjectPtr<UBoxComponent>GeneratorOverlapBox;
 	UPROPERTY(EditAnywhere)
 	 TObjectPtr<UPointLightComponent>LightIndicator;
-	UPROPERTY(EditAnywhere ,  Category = " Fill ")
+	UPROPERTY(VisibleAnywhere ,  Category = " Fill ")
 	TMap<TObjectPtr<ASwitch> , float  > SwitchesOn;
 	UPROPERTY(VisibleAnywhere, category = " Fill ") /* Total Generator Power*/
 	float TotalGeneratorPower = 100.0f; 
@@ -51,7 +51,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, category = " Fill ")
 	float  DrainInterval = 5.0f;
-	UPROPERTY(EditAnywhere, category = " Fill ")
+	UPROPERTY(VisibleAnywhere	, category = " Fill ")
 	float IncomingPowerConsumption = 0.0f;
 	
 	/*Get Timer (PowerConsumer)  Controls*/
@@ -59,6 +59,8 @@ public:
 	void StopDrain();
 	void PauseDrain(); 
 	void ResumeDrain();
+	void UpdateIncomingPowerConsumption();
+	void SimpleGeneratorOn(); /*simple On generator when generator offs */
 #pragma endregion
 
 	UFUNCTION()
@@ -67,7 +69,8 @@ public:
 	void OnGenerator();
 	UFUNCTION(Blueprintable, BlueprintCallable)
 	void OffGenerator();
-	
+	UFUNCTION()
+	void RefuelGenerator( float Quantity);
 
 protected:
 	// Called when the game starts or when spawned

@@ -8,6 +8,7 @@
 #include "Game/Cust_DataTypes/Enumerations/ActionStates.h"
 #include "GameCharacter.generated.h"
 
+class AGenerator;
 class UCrouchComponent;
 class UClimbComponent;
 class ABasePickupActor;
@@ -65,6 +66,9 @@ protected:
 	/*Crouch Action*/
 	UPROPERTY(EditAnywhere, Category ="Input")
 	class UInputAction* CrouchAction;
+	
+	UPROPERTY(EditAnywhere, Category ="Input")
+	class UInputAction* UseItemAction;;
 	
 	
 public:
@@ -134,7 +138,7 @@ public:
 	
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category="Components", meta = (AllowPrivateAccess = "true"))
 	EActionStates ActionState;
-	
+
 #pragma endregion component
 	
 	
@@ -143,11 +147,14 @@ public:
 	
 #pragma region ActorThings
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "info")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "fill,")
 	TObjectPtr<ABasePickupActor> PickedupActor;
 	
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "info")
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, meta = (AllowPrivateAccess = "true"), Category = "fill")
 	TObjectPtr<APush> PushableActor;
+	
+	UPROPERTY(EditAnywhere,meta = (AllowPrivateAccess = "true"), Category = "fill")
+	TObjectPtr<AGenerator> GeneratorActor;
 
 #pragma region ActorFunctions
 
@@ -164,7 +171,11 @@ public:
 	
 	UFUNCTION(BlueprintCallable)
 	void DropItem();
+	UFUNCTION(BlueprintCallable)
+	void UsePickedItem();
 	
+	UFUNCTION(BlueprintCallable)
+	void BeginPlay() override;
 
 }; 
 

@@ -25,4 +25,7 @@ class GAME_API IInteract
 public:
 	UFUNCTION(BlueprintNativeEvent,BlueprintCallable)
 	void Interact(AGameCharacter* PlayerCharacter);
+	
+	UFUNCTION(BlueprintNativeEvent,BlueprintCallable)
+	void UseItem(AGameCharacter* PlayerCharacter);
 };

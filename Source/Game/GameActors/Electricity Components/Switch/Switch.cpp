@@ -22,7 +22,7 @@ ASwitch::ASwitch()
 /*Sends Data to Generator Actor through Interface*/
 void ASwitch::SendSwitchData()
 {
-	if (!PowerGenerator) return;
+	
 	if (PowerGenerator.GetClass()->ImplementsInterface(UElectricityInterface::StaticClass()))
 	{
 		Execute_SendOnSwitches( PowerGenerator, this , TotalPowerConsumption);
@@ -35,6 +35,7 @@ void ASwitch::OnLights()
 {
 	if (this->ConnectedLightDevices.IsEmpty()) return;
 	
+	GEngine->AddOnScreenDebugMessage(42, 2.0f, FColor::Green, "AAAAAHHHH");
 		for (auto Light : this->ConnectedLightDevices)
 		{
 			if (!Light.Key) continue;
@@ -42,7 +43,6 @@ void ASwitch::OnLights()
 			
 			TotalPowerConsumption  = 0.0f ; 
 			TotalPowerConsumption +=  Light.Value; 	/*Adding  total Lights PowerConsumption */
-			
 		}
 }
 
@@ -53,6 +53,7 @@ void ASwitch::OffLights()
 	for (auto Light : this->ConnectedLightDevices)
 	{
 		if (!Light.Key) continue;
+		GEngine->AddOnScreenDebugMessage(42, 2.0f, FColor::Green, "AAAAAHHHH22222");
 		Light.Key->OffLight();  /*Off Lights*/
 	}
 	TotalPowerConsumption  *= -1.0f;  /*making 0  PowerConsumption and reversing to subtract */
@@ -64,19 +65,28 @@ void ASwitch::Interact_Implementation(AGameCharacter* PlayerCharacter)
 	if ( IsSwitchOn() )
 	{
 		
-		if (!PowerGenerator) return;
+		//if (!PowerGenerator) return;
 	
 		if (!PowerGenerator->SwitchesOn.Find(this)) return;
 		PowerGenerator->SwitchesOn.Remove(this) ;
 		  /*turn   off light*/
+		
+		PowerGenerator->SwitchesOn.FindOrAdd(this) = TotalPowerConsumption;
+
+		
 		OffLights();
 	}else
 	{
-		if (!PowerGenerator) return;
+		//if (!PowerGenerator) return;
 		if (!PowerGenerator->IsGeneratorOn()) return;
-		PowerGenerator->SwitchesOn.FindOrAdd(this) = TotalPowerConsumption;
 		/*turn on lights*/
 		OnLights(); 
+		PowerGenerator->SwitchesOn.FindOrAdd(this) = TotalPowerConsumption;
+		/*GEngine->AddOnScreenDebugMessage(
+		-1, // Use a fixed int like 10 to overwrite instead of stacking
+		2.0f,
+		FColor::Yellow,
+		FString::Printf(TEXT("TotalPowerConsumption: %.1f"), TotalPowerConsumption));*/
 	}
 	
 	bIsSwitchOn = !bIsSwitchOn;

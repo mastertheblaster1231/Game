@@ -16,6 +16,8 @@
 #include "Game/Player/ActorComponents/CrouchComponent/CrouchComponent.h"
 #include "Game/Player/ActorComponents/ClimbingComponent/ClimbComponent.h"
 #include "Game/Player/ActorComponents/LineTraceComponent/lineTraceComponent.h"
+#include "GameActors/Electricity Components/Generator/Generator.h"
+#include "Kismet/GameplayStatics.h"
 
 AGameCharacter::AGameCharacter()
 {
@@ -83,6 +85,10 @@ void AGameCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInputCompo
 		//Drop Item
 		EnhancedInputComponent->BindAction(DropObject, ETriggerEvent::Started,this, &AGameCharacter::DropItem);
 		EnhancedInputComponent->BindAction(CrouchAction, ETriggerEvent::Started, this, &AGameCharacter::IntCrouch);
+		
+		//Use item
+		EnhancedInputComponent->BindAction(UseItemAction , ETriggerEvent::Started, this, &AGameCharacter::UsePickedItem);
+		
 	}
 	else
 	{
@@ -133,6 +139,27 @@ void AGameCharacter::DropItem()
 {
 	if (!PickedupActor) return;
 	PickedupActor->DropPickup_Implementation(this);
+	
+}
+
+void AGameCharacter::UsePickedItem()
+{
+	if (!PickedupActor) return;
+	
+	ABasePickupActor* pickedActor = Cast<ABasePickupActor>(PickedupActor);
+	if (!pickedActor) return;
+	if (!pickedActor->GetClass()->ImplementsInterface(UInteract::StaticClass())) return;
+	IInteract::Execute_UseItem(pickedActor , this); 
+	
+	
+}
+
+void AGameCharacter::BeginPlay()
+{
+	Super::BeginPlay();
+	
+	AActor* Generatoractor= UGameplayStatics::GetActorOfClass(GetWorld() , AGenerator::StaticClass());
+	GeneratorActor = Cast<AGenerator>(Generatoractor);
 	
 }
 

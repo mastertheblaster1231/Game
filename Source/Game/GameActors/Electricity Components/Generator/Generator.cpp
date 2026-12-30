@@ -5,9 +5,8 @@
 
 #include "Components/BoxComponent.h"
 #include "Components/SpotLightComponent.h"
+#include "GameActors/Electricity Components/Switch/Switch.h"
 #include "GameFramework/Character.h"
-
-
 // Sets default values
 AGenerator::AGenerator()
 {
@@ -28,7 +27,12 @@ AGenerator::AGenerator()
 void AGenerator::OnGenerator()
 {
 	if (!bCanInteractGenerator) return;
-	
+	for (auto Switch : SwitchesOn)
+	{
+		if (!Switch.Key) return;
+		Switch.Key->OnLights();
+	}
+	UpdateIncomingPowerConsumption();
 	LightIndicator->SetLightColor(FColor::Green); 
 	
 	StartDrain();  /*Start Consuming Power*/
@@ -37,10 +41,29 @@ void AGenerator::OnGenerator()
 /*Off generator Code*/
 void AGenerator::OffGenerator()
 {
-	if (!bCanInteractGenerator) return;
-	
 	LightIndicator->SetLightColor(FColor::Red);
+	 
+	for (auto Switch : SwitchesOn)
+	{
+		if (!Switch.Key) return;
+		Switch.Key->OffLights();
+	}
+	
 	PauseDrain(); /*Pause Consuming Power*/
+}
+
+/*Refueling the Generator*/
+void AGenerator::RefuelGenerator(  float Quantity )
+{
+	if (!bCanInteractGenerator) return;
+	if (IsGeneratorOn())
+	{
+		if (AvaliableGeneratorPower >= 0.0f)
+		{
+			SimpleGeneratorOn();
+		}
+	}
+	
 }
 
 void AGenerator::StartDrain()
@@ -50,12 +73,13 @@ void AGenerator::StartDrain()
 	/*Subtracts  it from AvaliableGenerator power every IncomingPowerConsumption seconds*/
 	World->GetTimerManager().SetTimer(TimerHandle , [this]()
 	{
-		if (AvaliableGeneratorPower <= 0.0f) { PauseDrain();  return;}
+		if (AvaliableGeneratorPower <= 0.0f) { OffGenerator();  return;}
 		/*Helps to stop at exactly 0,0f ,  and don't allow values like -1,-2*/
+		GEngine->AddOnScreenDebugMessage(-1 , 2.0f , FColor::Green , TEXT("TimerStarted"));
 		AvaliableGeneratorPower = FMath::Max(0.0f , AvaliableGeneratorPower - IncomingPowerConsumption);
 	} , 
 	DrainInterval , true);
-	GEngine->AddOnScreenDebugMessage(-1 , 2.0f , FColor::Green , TEXT("TimerStarted"));
+
 }
 
 // Stop cancels and clears the timer;
@@ -85,10 +109,43 @@ void AGenerator::ResumeDrain()
 	GEngine->AddOnScreenDebugMessage(-1 , 2.0f , FColor::Green , TEXT("TimerUnpaused"));
 }
 
+void AGenerator::UpdateIncomingPowerConsumption()
+{
+	
+	for (auto Switch : SwitchesOn)
+	{
+		if (!Switch.Key) return;
+		IncomingPowerConsumption += Switch.Value;
+		
+		GEngine->AddOnScreenDebugMessage(-1, 
+2.0f,
+FColor::Yellow,
+FString::Printf(TEXT("Consumption: %.1f , value :   %.1f"), Switch.Value , IncomingPowerConsumption)
+);	
+	}
+	
+	
+}
+
+void AGenerator::SimpleGeneratorOn()
+{
+	
+	if (!bCanInteractGenerator) return;
+	for (auto Switch : SwitchesOn)
+	{
+		if (!Switch.Key) return;
+		Switch.Key->OnLights();
+	}
+	LightIndicator->SetLightColor(FColor::Green); 
+	
+	StartDrain();  /*Start Consuming Power*/
+}
+
 // Called when the game starts or when spawned
 void AGenerator::BeginPlay()
 {
 	Super::BeginPlay();
+	IncomingPowerConsumption = 0.5f;    /*Consume power when generator is only on no other switches are oned*/
 	GeneratorOverlapBox->OnComponentBeginOverlap.AddDynamic(this ,  &AGenerator::OnOverlapBegin);
 	GeneratorOverlapBox->OnComponentEndOverlap.AddDynamic(this ,  &AGenerator::OnOverlapEnd);
 }
@@ -112,6 +169,7 @@ void AGenerator::OnOverlapEnd(UPrimitiveComponent* OverlappedComponent, AActor* 
 void AGenerator::SendOnSwitches_Implementation(ASwitch* Switch ,float TotalPowerConsumption)
 {
 	IElectricityInterface::SendOnSwitches_Implementation(Switch, TotalPowerConsumption);
+	UpdateIncomingPowerConsumption();
 	GEngine->AddOnScreenDebugMessage(-1 , 2.0f , FColor::Green , TEXT("Recieved Data to Generator"));
 }
 
