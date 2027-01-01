@@ -9,12 +9,16 @@ struct FActorData
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	UStaticMeshComponent* StaticMesh;
+	TSubclassOf<AActor> ItemClass = nullptr;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	FName ActorName;
+	UTexture2D* Icon = nullptr;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	bool bisObjectPicked;
+	FName ActorName =NAME_None;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool bisObjectPicked = false;
+
 	
 };

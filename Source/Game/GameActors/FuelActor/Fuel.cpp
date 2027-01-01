@@ -35,7 +35,7 @@ void AFuel::UseItem_Implementation(AGameCharacter* PlayerCharacter)
 	AGenerator* generator = player->GeneratorActor;
 	if (FuelQuantity <=0 ) return;  /*Destroy if required*/
 	
-	float FillQuantity =  generator->TotalGeneratorPower -  generator->AvaliableGeneratorPower;
+	float FillQuantity =  generator->TotalGeneratorPower -  generator->AvaliableGeneratorPower;	
 	
 	if (FillQuantity >FuelQuantity)  // eg : 50 > 20
 	{
